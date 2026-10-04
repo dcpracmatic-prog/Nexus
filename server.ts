@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
+import { runReactiveCompute, planReactiveCompute } from "./runtime/compute";
 
 dotenv.config();
 
@@ -76,6 +77,29 @@ app.get("/api/health", (_req: Request, res: Response) => {
   res.json({ ok: true, service: "nexus", version: "V1-operativa" });
 });
 
+app.get("/api/compute/plan", (_req: Request, res: Response) => {
+  res.json({ ok: true, plan: planReactiveCompute() });
+});
+
+app.post("/api/compute/run", async (req: Request, res: Response) => {
+  try {
+    const prompt = String(req.body?.prompt || "").trim();
+    if (!prompt) return res.status(400).json({ error: "prompt requerido" });
+    const moduleName = String(req.body?.module || "create");
+    const userApproved = req.body?.userApproved === true;
+    const result = await runReactiveCompute({
+      module: moduleName,
+      prompt,
+      graph: req.body?.graph,
+      csr: req.body?.csr,
+      userApproved
+    });
+    return res.status(result.allowed ? 200 : 403).json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "reactive compute failed" });
+  }
+});
+
 app.get("/api/status", (_req: Request, res: Response) => {
   res.json({
     status: "ok",
@@ -85,7 +109,11 @@ app.get("/api/status", (_req: Request, res: Response) => {
       ollamaUrl: OLLAMA_URL,
       model: LLAMA_MODEL,
       deterministicFallback: true,
-      gemini: false
+      gemini: false,
+      reactiveCompute: {
+        workerUrl: process.env.NEXUS_COMPUTE_URL || "http://127.0.0.1:8001",
+        architecture: "Qwen GPU + MORPH/HBAG CPU + optional GPU1 reranker"
+      }
     }
   });
 });
