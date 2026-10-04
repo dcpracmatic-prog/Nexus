@@ -25,9 +25,17 @@ export function planReactiveCompute(): ReactiveComputePlan {
 }
 
 export async function runReactiveCompute(request: ReactiveComputeRequest, workerUrl = WORKER_URL): Promise<ReactiveComputeResult> {
-  const gate = evaluateActionGate({ capability: DEFAULT_COMPUTE_CAPABILITIES[0], module: request.module, operation: "PROCESS", destination: workerUrl, userApproved: request.userApproved });
   const plan = planReactiveCompute();
-  if (!gate.allowed) return { allowed: false, gate, plan };
+  const gates = [
+    evaluateActionGate({ capability: DEFAULT_COMPUTE_CAPABILITIES[0], module: request.module, operation: "PROCESS", destination: workerUrl, userApproved: request.userApproved }),
+    ...(request.graph ? [evaluateActionGate({ capability: DEFAULT_COMPUTE_CAPABILITIES[1], module: request.module, operation: "PROCESS", destination: workerUrl, userApproved: request.userApproved })] : []),
+    ...(request.csr ? [evaluateActionGate({ capability: DEFAULT_COMPUTE_CAPABILITIES[2], module: request.module, operation: "PROCESS", destination: workerUrl, userApproved: request.userApproved })] : [])
+  ];
+  const gate = gates[0];
+  const gateReasons = gates.flatMap(item => item.reasons);
+  if (gates.some(item => !item.allowed)) {
+    return { allowed: false, gate: { ...gate, allowed: false, reasons: gateReasons }, plan };
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   try {
