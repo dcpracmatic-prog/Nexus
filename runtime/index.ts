@@ -15,13 +15,13 @@ export { evaluateCapability, DEFAULT_CAPABILITIES } from "./capabilities";
 export type { ExternalCapability, CapabilityOperation, CapabilityDecision, CapabilityRequest } from "./capabilities";
 export { createEphemeralWorkspace, authorizeTabAction, createExplicitTransfer } from "./isolation";
 export type { TabWorkspace, ExplicitTransfer, TabActionResult } from "./isolation";
-
 export { evaluateActionGate } from "./actionGate";
 export type { ActionGateRequest, ActionGateDecision } from "./actionGate";
 export { createSandboxSession, getSandboxSession, destroySandboxSession, cleanupExpiredSandboxSessions, executeSandboxOperation } from "./sandbox";
 export type { SandboxSession, SandboxResult, SandboxOperation, SandboxPolicy } from "./sandbox";
 export { resolveSecretReference } from "./secrets";
 export type { SecretReference } from "./secrets";
-
 export { arbitrate } from "./logic";
 export type { Observation, Policy, ArbitrationResult, Decision, Claim, Severity, Capability as LogicCapability } from "./logic";
+export { planReactiveCompute, runReactiveCompute, DEFAULT_COMPUTE_CAPABILITIES } from "./compute";
+export type { ComputeGraph, ComputeCSR, ReactiveComputeRequest, ReactiveComputePlan, ReactiveComputeResult } from "./compute";
