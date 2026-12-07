@@ -33,7 +33,7 @@ def validate_request(request: Any) -> tuple[str, int, str | None]:
     operation = request.get("operation")
     if operation not in ALLOWED_OPERATIONS:
         raise FormalRunnerError("operation must be z3 or cbmc.")
-    timeout = request.get("timeout_seconds", 600)
+    timeout = request.get("timeout_seconds", 1800)
     if isinstance(timeout, bool) or not isinstance(timeout, int) or not 1 <= timeout <= MAX_TIMEOUT_SECONDS:
         raise FormalRunnerError(f"timeout_seconds must be an integer between 1 and {MAX_TIMEOUT_SECONDS}.")
     cbmc_only = request.get("cbmc_only")
@@ -81,7 +81,7 @@ def execute_request(
 
     env = os.environ.copy()
     if operation == "cbmc":
-        env["CBMC_TIMEOUT"] = str(min(timeout, 600))
+        env["CBMC_TIMEOUT"] = str(max(1, min(600, timeout // 8)))
         if cbmc_only:
             env["CBMC_ONLY"] = cbmc_only
         else:
