@@ -25,3 +25,14 @@ export { arbitrate } from "./logic";
 export type { Observation, Policy, ArbitrationResult, Decision, Claim, Severity, Capability as LogicCapability } from "./logic";
 export { planReactiveCompute, runReactiveCompute, DEFAULT_COMPUTE_CAPABILITIES } from "./compute";
 export type { ComputeGraph, ComputeCSR, ReactiveComputeRequest, ReactiveComputePlan, ReactiveComputeResult } from "./compute";
+export { createValidationReport } from "./validation";
+export type {
+  EvidenceOrigin,
+  ProofEvidence,
+  ProofKind,
+  ProofStatus,
+  ValidationArtifact,
+  ValidationInput,
+  ValidationOutcome,
+  ValidationReport
+} from "./validation";

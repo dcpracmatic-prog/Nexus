@@ -1,0 +1,51 @@
+name: NEXUS engineering validation
+
+on:
+  push:
+    branches: [main, feat/formal-validation-core]
+    paths:
+      - "runtime/**"
+      - "src/**"
+      - "server.ts"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/validation-core.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "runtime/**"
+      - "src/**"
+      - "server.ts"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/validation-core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  engineering-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript validation
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+      - name: Formal Validation Core tests
+        run: npm run test:validation
+      - name: Runtime regression tests
+        run: npm run test:runtime
+      - name: Reactive compute regression tests
+        run: npm run test:reactive
