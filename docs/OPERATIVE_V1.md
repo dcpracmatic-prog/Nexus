@@ -2,7 +2,7 @@
 
 ## Alcance implementado
 
-Esta versión convierte los principios de NEXUS en controles operativos sin redefinir las pestañas existentes.
+Esta versión convierte los principios de NEXUS en controles operativos y añade Engineering Workbench como superficie de edición y coordinación. La ejecución sigue fuera del proceso web.
 
 ### Frontera de entrada/salida
 
@@ -54,6 +54,14 @@ Se incorporó `runtime/validation` con un protocolo de evidencia independiente d
 
 La ruta `GET /api/validation/capabilities` declara que la agregación está disponible, pero que la ejecución de solvers y la verificación de atestaciones aún no están habilitadas. No se acepta desde el navegador un indicador que por sí solo convierta evidencia en atestada.
 
+## Engineering Workbench e integraciones
+
+La UI Workbench incluye explorador/editor de recursos, autoría de notebooks exportables, visualización del ciclo de ingeniería, terminal en estado bloqueado y panel de capacidades. No ejecuta notebooks ni comandos desde el servidor web.
+
+Los adaptadores locales de Google-Q-CVCC y verificacion_formal están definidos, con operaciones limitadas y ejecución prevista dentro de un Local Runner. Sus resultados no están atestados ni conectados al Validation Core. La ruta GET /api/integrations/capabilities informa configuración declarada sin inferir conexión o confianza.
+
+Consultar docs/INTEGRATION_ARCHITECTURE_V1.md para decisiones de integración, licencias y límites.
+
 ## Retirada del paquete cifrado
 
 Se eliminaron la implementación propietaria AES-GCM/PBKDF2, el exportador de `.nexus.pkg`, la función de exportación en `App.tsx` y el control de passphrase en Ajustes. La exportación normal de artefactos permanece sin cifrar a nivel de aplicación. HTTPS/TLS y la gestión segura de credenciales/secretos siguen siendo necesarias y no se han retirado.
@@ -61,7 +69,7 @@ Se eliminaron la implementación propietaria AES-GCM/PBKDF2, el exportador de `.
 ## Límites deliberados actuales
 
 - El análisis de artefactos existente sigue siendo estático y basado en señales; no prueba exhaustiva de comportamiento.
-- Los adaptadores reales de Z3, CBMC, compiladores y pruebas aún no se conectan al Validation Core.
+- Los adaptadores locales de Z3/CBMC y CVCC existen, pero aún no están conectados a un Local Runner autenticado ni al Validation Core.
 - El Local Runner aún no está implementado; el servidor web no debe ejecutar código arbitrario ni exponer terminal/Jupyter a Internet.
 - CSG aún no verifica las atestaciones del protocolo; no se debe marcar evidencia como atestada hasta que ese adaptador exista.
 - El sandbox existente no constituye una garantía de aislamiento de kernel o contenedor.
