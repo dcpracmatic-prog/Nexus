@@ -1,6 +1,6 @@
 # NEXUS BASE V1
 
-**What this is:** the official product base for NEXUS as a competitive platform for governed computational engineering — not a monolithic agent, not a Gemini-dependent app and not a claim of universally verified software.
+**What this is:** the official product base for NEXUS as a governed computational engineering platform — not a monolithic agent, not a Gemini-dependent app and not a claim of universally verified software.
 
 ## In scope
 
@@ -9,7 +9,8 @@
 - Runtime: authority, evidence, promotion, sandbox helpers and LLaMA/Ollama interpreter with deterministic fallback.
 - Validation Core V1: solver-independent evidence schema, required-obligation aggregation, tri-state proof status and optional Exit Gate enforcement.
 - LLM provider and execution-provider separation: model output is a proposal; independent runners and validators provide evidence.
-- Canonical docs: concept, fundamentals, vision, operative cut, sandbox and validation core.
+- CSG as an authorship, integrity and provenance attestation layer.
+- Ordinary artifact files and resources; no proprietary encrypted package envelope.
 
 ## Out of scope in this milestone
 
@@ -19,7 +20,10 @@
 - Automatic publication to GitHub, cloud providers or third-party accounts.
 - Kernel/container isolation guarantees not yet implemented.
 - CSG adapter and cryptographic attestation verification (interface to be integrated next).
-- Legacy encrypted `.nexus.pkg` backup flow; its removal is a separate migration task.
+
+## Removed from the product path
+
+The proprietary `.nexus.pkg` AES-GCM/PBKDF2 package export and its passphrase UI have been removed from the application and runtime. This does not remove HTTPS/TLS, authentication, secret handling or transport security.
 
 ## Product rule
 
