@@ -46,7 +46,10 @@ class FormalRunnerContractTests(unittest.TestCase):
             obligations.mkdir()
             script = obligations / "run_z3.sh"
             script.write_text(
-                "#!/bin/sh\\necho 'PROBADO obligations/smt2/example.smt2'\\n",
+                "\n".join([
+                    "#!/bin/sh",
+                    "echo 'PROBADO obligations/smt2/example.smt2'",
+                ]) + "\n",
                 encoding="utf-8",
             )
             result = execute_formal_request({"operation": "z3"}, formal_home=root)
@@ -62,7 +65,11 @@ class FormalRunnerContractTests(unittest.TestCase):
             obligations.mkdir()
             script = obligations / "run_z3.sh"
             script.write_text(
-                "#!/bin/sh\\necho 'REFUTADO obligations/smt2/broken.smt2'\\nexit 1\\n",
+                "\n".join([
+                    "#!/bin/sh",
+                    "echo 'REFUTADO obligations/smt2/broken.smt2'",
+                    "exit 1",
+                ]) + "\n",
                 encoding="utf-8",
             )
             result = execute_formal_request({"operation": "z3"}, formal_home=root)
