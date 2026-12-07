@@ -15,7 +15,6 @@ interface Props {
   settings: NexusSettingsState;
   onChange: (next: NexusSettingsState) => void;
   user: any;
-  onExportPackage: (passphrase: string) => Promise<void>;
   capabilities: ExternalCapability[];
   onAddCapability: (capability: ExternalCapability) => void;
   onToggleCapability: (id: string) => void;
@@ -25,12 +24,9 @@ interface Props {
 const OPS: CapabilityOperation[] = ["READ", "PROCESS", "MODIFY", "PERSIST", "EXPORT", "SHARE", "TRAIN", "DERIVE", "EXECUTE"];
 const TYPES: ExternalCapabilityType[] = ["model", "api", "sdk", "mcp", "storage", "cloud", "database", "compute", "repository"];
 
-export const NexusSettings: React.FC<Props> = ({ settings, onChange, user, onExportPackage, capabilities, onAddCapability, onToggleCapability, onDeleteCapability }) => {
-  const [passphrase, setPassphrase] = React.useState("");
-  const [exporting, setExporting] = React.useState(false);
+export const NexusSettings: React.FC<Props> = ({ settings, onChange, user, capabilities, onAddCapability, onToggleCapability, onDeleteCapability }) => {
   const [draft, setDraft] = React.useState({ name: "", type: "api" as ExternalCapabilityType, provider: "", endpoint: "", operations: ["READ"] as CapabilityOperation[] });
   const patch = (p: Partial<NexusSettingsState>) => onChange({ ...settings, ...p });
-  const exportPackage = async () => { if (!passphrase || exporting) return; setExporting(true); try { await onExportPackage(passphrase); setPassphrase(""); } finally { setExporting(false); } };
   const Toggle = ({ label, value, field }: { label: string; value: boolean; field: keyof NexusSettingsState }) => <button onClick={() => patch({ [field]: !value } as Partial<NexusSettingsState>)} className="w-full flex items-center justify-between border border-slate-200 rounded-xl p-3 text-left"><span className="text-sm font-semibold">{label}</span><span className={`w-10 h-5 rounded-full p-0.5 ${value ? "bg-slate-900" : "bg-slate-300"}`}><span className={`block w-4 h-4 bg-white rounded-full transition-transform ${value ? "translate-x-5" : ""}`} /></span></button>;
   const addCapability = () => { if (!draft.name.trim()) return; onAddCapability({ id: `cap-${Date.now()}`, name: draft.name.trim(), type: draft.type, provider: draft.provider.trim() || undefined, endpoint: draft.endpoint.trim() || undefined, enabled: true, operations: draft.operations, allowedModules: ["create", "analyze", "experiment", "resources", "management", "render"], persistentCredential: false, createdAt: new Date().toISOString() }); setDraft({ name: "", type: "api", provider: "", endpoint: "", operations: ["READ"] }); };
   const toggleOp = (op: CapabilityOperation) => setDraft(prev => ({ ...prev, operations: prev.operations.includes(op) ? prev.operations.filter(x => x !== op) : [...prev.operations, op] }));
@@ -44,7 +40,6 @@ export const NexusSettings: React.FC<Props> = ({ settings, onChange, user, onExp
 
     <section className="bg-white border border-slate-200 rounded-2xl p-5"><div className="flex items-center gap-2 mb-4"><KeyRound className="w-5 h-5"/><h2 className="font-bold">Permisos y frontera exterior</h2></div><div className="grid gap-2"><Toggle label="Permitir acceso de red dentro del runtime" value={settings.allowNetwork} field="allowNetwork"/><Toggle label="Permitir ejecución persistente" value={settings.allowPersistentExecution} field="allowPersistentExecution"/><Toggle label="Permitir solicitud de publicación externa" value={settings.allowExternalPublish} field="allowExternalPublish"/></div></section>
 
-    <section className="bg-white border border-slate-200 rounded-2xl p-5"><div className="flex items-center gap-2 mb-4"><KeyRound className="w-5 h-5"/><h2 className="font-bold">Respaldo interno</h2></div><p className="text-xs text-slate-500">El <span className="font-mono">.nexus.pkg</span> es respaldo/estado interno cifrado. No es el MVP de salida.</p><div className="flex gap-2 mt-3"><input type="password" value={passphrase} onChange={e => setPassphrase(e.target.value)} placeholder="Passphrase del paquete" className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm"/><button onClick={exportPackage} disabled={!passphrase || exporting} className="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold disabled:opacity-40">{exporting ? "Guardando…" : "Guardar PKG"}</button></div></section>
 
     <section className="bg-white border border-slate-200 rounded-2xl p-5"><div className="flex items-center gap-2 mb-4"><Users className="w-5 h-5"/><h2 className="font-bold">Colaboración</h2></div><Toggle label="Habilitar colaboración en proyectos" value={settings.teamEnabled} field="teamEnabled"/><p className="text-xs text-slate-500 mt-3">La colaboración debe conceder capacidades sobre recursos concretos, no acceso global.</p></section>
   </div>;
