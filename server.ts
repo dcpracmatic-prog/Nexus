@@ -61,7 +61,7 @@ function executeLlamaFallback(prompt: string) {
     `- Intérprete primario (Ollama) no disponible en este momento.\n\n` +
     `**SUPUESTOS**\n- Ninguno verificado por un modelo.\n\n` +
     `**FALTANTES**\n- Respuesta de LLaMA/Ollama.\n- Evidencia empírica del usuario si se afirma un resultado.\n\n` +
-    `**PRUEBAS REQUERIDAS**\n- Arrancar Ollama (\`OLLAMA_URL\` / \`LLAMA_MODEL\`) o continuar sin IA.\n` +
+    `**PRUEBAS REQUERIDAS**\n- Arrancar Ollama (`OLLAMA_URL` / `LLAMA_MODEL`) o continuar sin IA.\n` +
     `- No declarar éxito ni READY sólo por este mensaje.\n\n` +
     `Principio: LLaMA interpreta → NEXUS arbitra → evidencia demuestra → el usuario decide.`;
 
@@ -75,6 +75,33 @@ function executeLlamaFallback(prompt: string) {
 
 app.get("/api/health", (_req: Request, res: Response) => {
   res.json({ ok: true, service: "nexus", version: "V1-operativa" });
+});
+
+app.get("/api/validation/capabilities", (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    protocol: "nexus.validation/v1",
+    evidenceAggregation: true,
+    proofExecution: {
+      enabled: false,
+      reason: "No hay todavía un runner aislado y autenticado conectado."
+    },
+    attestationVerification: {
+      enabled: false,
+      provider: "CSG adapter pending"
+    },
+    supportedProofKinds: [
+      "STATIC",
+      "TEST",
+      "EXHAUSTIVE",
+      "SMT",
+      "BOUNDED_MODEL_CHECK",
+      "THEOREM",
+      "DIFFERENTIAL",
+      "REPRODUCIBILITY"
+    ],
+    acceptanceRule: "Every required proof must be PROVEN and server-attested; otherwise the report is incomplete or rejected."
+  });
 });
 
 app.get("/api/compute/plan", (_req: Request, res: Response) => {
