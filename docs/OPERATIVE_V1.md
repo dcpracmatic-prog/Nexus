@@ -34,36 +34,37 @@ El runtime de trabajo de las pestañas no persiste automáticamente la informaci
 
 Esto es una propiedad del runtime NEXUS. No constituye una garantía sobre las prácticas internas de un proveedor externo al que el usuario haya autorizado enviar información.
 
-### Respaldo interno
-
-`.nexus.pkg` continúa siendo el formato de respaldo/estado interno cifrado.
-
-`Guardar PKG != Publicar MVP`.
-
 ### Salida de MVP
 
-Render es la superficie de salida controlada.
+Render es la superficie de salida controlada. Flujo:
 
-Flujo operativo:
+`MVP -> VISION FINAL -> ANALISIS -> EVIDENCIA -> CONSTITUCION -> GATE -> APROBACION -> EXPORTACION`.
 
-`MVP -> VISIÓN FINAL -> ANÁLISIS -> EVIDENCIA -> CONSTITUCIÓN -> GATE -> APROBACIÓN -> EXPORTACIÓN SIN CIFRAR`
+La evidencia declarada por el usuario no es equivalente a una ejecución automática de pruebas. Una salida READY sigue requiriendo visión, evidencia, ausencia de violaciones y aprobación explícita.
 
-La V1 descarga el contenido del MVP en claro y, en una segunda descarga, su informe `nexus-report.json`. El gate no genera ninguna descarga cuando la evaluación no llega a `READY`.
+## Validation Core V1 (nuevo)
 
-## Límites deliberados de V1
+Se incorporó `runtime/validation` con un protocolo de evidencia independiente del proveedor de verificación.
 
-- El análisis del artefacto es estático y basado en señales observables; no es una prueba exhaustiva de comportamiento.
-- La confirmación de pruebas de la V1 es evidencia declarada por el usuario; no equivale todavía a una ejecución automática completa del MVP.
-- El sandbox mostrado por Render sigue siendo conceptual en la interfaz; la ejecución arbitraria de código no se presenta como sandbox seguro.
-- La protección de credenciales de terceros y la gestión de secretos de producción todavía requieren un backend dedicado.
-- La salida JSON es un formato de interoperabilidad V1, no un empaquetador universal de ejecutables.
+- Estados por obligación: `PROVEN`, `REFUTED`, `UNRESOLVED`, `NOT_RUN`.
+- Estados del informe: `ACCEPTED`, `REJECTED`, `INCOMPLETE`.
+- Una obligación requerida sólo cuenta cuando está probada y su evidencia fue atestada por un verificador del lado servidor.
+- Un contraejemplo atestado bloquea la salida; un timeout, una obligación no ejecutada o evidencia no atestada dejan el proceso incompleto.
+- El Exit Gate puede activar `requireFormalValidation` para impedir READY sin un informe ACCEPTED.
 
-## Condición de despliegue
+La ruta `GET /api/validation/capabilities` declara que la agregación está disponible, pero que la ejecución de solvers y la verificación de atestaciones aún no están habilitadas. No se acepta desde el navegador un indicador que por sí solo convierta evidencia en atestada.
 
-La aplicación debe publicarse como V1 operativa sólo después de verificar `npm install`, `npm run lint` y `npm run build` en un entorno con dependencias instaladas. En este corte no se pudo completar la instalación local de dependencias dentro del entorno de auditoría.
+## Límites deliberados actuales
+
+- El análisis de artefactos existente sigue siendo estático y basado en señales; no prueba exhaustiva de comportamiento.
+- Los adaptadores reales de Z3, CBMC, compiladores y pruebas aún no se conectan al Validation Core.
+- El Local Runner aún no está implementado; el servidor web no debe ejecutar código arbitrario ni exponer terminal/Jupyter a Internet.
+- CSG aún no verifica las atestaciones del protocolo; no se debe marcar evidencia como atestada hasta que ese adaptador exista.
+- El sandbox existente no constituye una garantía de aislamiento de kernel o contenedor.
+- La retirada del respaldo cifrado heredado `.nexus.pkg` está pendiente; este cambio no afirma que ya se haya eliminado.
 
 ## Arbitraje determinista interno
 
-El algoritmo de arbitraje determinista está integrado en el runtime de NEXUS como parte de la evaluación de operaciones. No constituye un producto, servicio, plugin ni herramienta externa. Su función es resolver observaciones compatibles, detectar conflictos de contexto y hacer cumplir los rechazos de alta severidad sobre capacidades protegidas antes de permitir una acción.
+El algoritmo de arbitraje determinista está integrado en el runtime como parte de la evaluación de operaciones. No constituye un producto, servicio, plugin ni herramienta externa. Resuelve observaciones compatibles, detecta conflictos de contexto y hace cumplir rechazos de alta severidad sobre capacidades protegidas antes de permitir una acción.
 
 La decisión de ejecución sigue dependiendo del Gatekeeper/Action Gate y de la autoridad del usuario. El algoritmo no ejecuta acciones ni adquiere autoridad propia.
