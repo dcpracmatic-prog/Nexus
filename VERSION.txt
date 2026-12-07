@@ -1,3 +1,0 @@
-NEXUS BASE V1 — governed creation tools + exit gate (competitive demo)
-2026-09-17 · SHA eaceab723e2d06bed02c7b4f98a0e8ecb3e1669d
-Product: guest create → analyze → vision → exit gate → download.
