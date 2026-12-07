@@ -323,7 +323,7 @@ export const EngineeringWorkbench: React.FC<Props> = ({ resources, onUpsertResou
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-bold text-sm">Capacidades y adaptadores</h3>
-              <p className="text-xs text-slate-500 mt-1">Configuración detectada no equivale a conexión, ejecución ni evidencia atestada.</p>
+              <p className="text-xs text-slate-500 mt-1">Variables declaradas en el servidor no demuestran que el Local Runner tenga el mismo entorno, esté conectado o esté autenticado.</p>
             </div>
             <button onClick={() => void refreshCapabilities()} disabled={loadingCatalog} className="rounded-lg border border-slate-200 p-2 disabled:opacity-40" title="Actualizar capacidades"><RefreshCw className="w-4 h-4" /></button>
           </div>
@@ -356,7 +356,7 @@ const CapabilityCard: React.FC<{
     <div className="flex flex-wrap items-center justify-between gap-2">
       <strong className="text-sm">{title}</strong>
       <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-        {enabled ? "EJECUCIÓN ACTIVA" : configured ? "CONFIGURADO · NO CONECTADO" : "PENDIENTE"}
+        {enabled ? "EJECUCIÓN ACTIVA" : configured ? "DECLARADO · SIN CONEXIÓN" : "PENDIENTE"}
       </span>
     </div>
     <p className="mt-2 text-xs leading-relaxed text-slate-500">{detail}</p>
