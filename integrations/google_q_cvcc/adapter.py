@@ -151,6 +151,14 @@ def execute_request(
                     raise AdapterError("Every candidate must be a JSON object.")
                 guarded_candidates = candidates
 
+    configured_home = os.environ.get("NEXUS_CVCC_HOME")
+    if configured_home:
+        cvcc_root = Path(configured_home).expanduser().resolve()
+        if not (cvcc_root / "auto_mvp" / "__init__.py").is_file():
+            raise AdapterError("NEXUS_CVCC_HOME must point to the Google-Q-cvcc repository root.")
+        if str(cvcc_root) not in sys.path:
+            sys.path.insert(0, str(cvcc_root))
+
     try:
         from auto_mvp import operations as cvcc
     except ImportError as exc:
