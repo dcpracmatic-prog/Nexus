@@ -42,7 +42,7 @@ Render es la superficie de salida controlada. Flujo:
 
 La evidencia declarada por el usuario no es equivalente a una ejecución automática de pruebas. Una salida READY sigue requiriendo visión, evidencia, ausencia de violaciones y aprobación explícita.
 
-## Validation Core V1 (nuevo)
+## Validation Core V1
 
 Se incorporó `runtime/validation` con un protocolo de evidencia independiente del proveedor de verificación.
 
@@ -54,6 +54,10 @@ Se incorporó `runtime/validation` con un protocolo de evidencia independiente d
 
 La ruta `GET /api/validation/capabilities` declara que la agregación está disponible, pero que la ejecución de solvers y la verificación de atestaciones aún no están habilitadas. No se acepta desde el navegador un indicador que por sí solo convierta evidencia en atestada.
 
+## Retirada del paquete cifrado
+
+Se eliminaron la implementación propietaria AES-GCM/PBKDF2, el exportador de `.nexus.pkg`, la función de exportación en `App.tsx` y el control de passphrase en Ajustes. La exportación normal de artefactos permanece sin cifrar a nivel de aplicación. HTTPS/TLS y la gestión segura de credenciales/secretos siguen siendo necesarias y no se han retirado.
+
 ## Límites deliberados actuales
 
 - El análisis de artefactos existente sigue siendo estático y basado en señales; no prueba exhaustiva de comportamiento.
@@ -61,7 +65,6 @@ La ruta `GET /api/validation/capabilities` declara que la agregación está disp
 - El Local Runner aún no está implementado; el servidor web no debe ejecutar código arbitrario ni exponer terminal/Jupyter a Internet.
 - CSG aún no verifica las atestaciones del protocolo; no se debe marcar evidencia como atestada hasta que ese adaptador exista.
 - El sandbox existente no constituye una garantía de aislamiento de kernel o contenedor.
-- La retirada del respaldo cifrado heredado `.nexus.pkg` está pendiente; este cambio no afirma que ya se haya eliminado.
 
 ## Arbitraje determinista interno
 
