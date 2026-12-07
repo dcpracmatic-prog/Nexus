@@ -1,6 +1,7 @@
 import { NEXUS_CONSTITUTION, ConstitutionalFinding } from "../constitution";
 
 export type ExitStatus = "REVIEW" | "READY" | "BLOCKED";
+export type FormalValidationOutcome = "ACCEPTED" | "REJECTED" | "INCOMPLETE";
 
 export interface ExitEvaluationInput {
   declaredVision?: string;
@@ -8,6 +9,9 @@ export interface ExitEvaluationInput {
   testsPassed?: boolean;
   observedExcess?: string[];
   constitutionalFindings?: ConstitutionalFinding[];
+  /** Enable this for projects whose release policy requires attested validation evidence. */
+  requireFormalValidation?: boolean;
+  validationOutcome?: FormalValidationOutcome;
 }
 
 export interface ExitEvaluation {
@@ -16,6 +20,7 @@ export interface ExitEvaluation {
   constitutionVersion: string;
   observedExcess: string[];
   constitutionalFindings: ConstitutionalFinding[];
+  validationOutcome?: FormalValidationOutcome;
 }
 
 export function evaluateExit(input: ExitEvaluationInput): ExitEvaluation {
@@ -30,9 +35,28 @@ export function evaluateExit(input: ExitEvaluationInput): ExitEvaluation {
   if (excess.length) reasons.push("Existe comportamiento observado más allá de la visión declarada.");
   if (violated.length) reasons.push("Se detectó una violación constitucional.");
 
-  let status: ExitStatus = "REVIEW";
-  if (violated.length) status = "BLOCKED";
-  else if (input.declaredVision?.trim() && input.evidenceAvailable && input.testsPassed === true && excess.length === 0) status = "READY";
+  if (input.validationOutcome === "REJECTED") {
+    reasons.push("La validación formal encontró al menos una refutación verificada.");
+  } else if (input.requireFormalValidation && input.validationOutcome !== "ACCEPTED") {
+    reasons.push("La salida requiere validación formal atestada y su estado no es ACCEPTED.");
+  }
 
-  return { status, reasons, constitutionVersion: NEXUS_CONSTITUTION.version, observedExcess: excess, constitutionalFindings: findings };
+  let status: ExitStatus = "REVIEW";
+  if (violated.length || input.validationOutcome === "REJECTED") status = "BLOCKED";
+  else if (
+    input.declaredVision?.trim() &&
+    input.evidenceAvailable &&
+    input.testsPassed === true &&
+    excess.length === 0 &&
+    (!input.requireFormalValidation || input.validationOutcome === "ACCEPTED")
+  ) status = "READY";
+
+  return {
+    status,
+    reasons,
+    constitutionVersion: NEXUS_CONSTITUTION.version,
+    observedExcess: excess,
+    constitutionalFindings: findings,
+    ...(input.validationOutcome ? { validationOutcome: input.validationOutcome } : {})
+  };
 }
