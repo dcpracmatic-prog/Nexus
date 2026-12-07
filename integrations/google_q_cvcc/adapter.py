@@ -47,7 +47,10 @@ def _workspace_root(workspace_root: str | Path | None = None) -> Path:
 def _safe_workspace_path(value: Any, root: Path, field: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise AdapterError(f"{field} must be a non-empty workspace-relative path.")
-    candidate = (root / value).resolve()
+    relative = Path(value)
+    if relative.is_absolute() or "\\" in value or "\0" in value or any(part in {".", ".."} for part in relative.parts):
+        raise AdapterError(f"{field} must be a clean relative path.")
+    candidate = (root / relative).resolve()
     try:
         candidate.relative_to(root)
     except ValueError as exc:
@@ -121,6 +124,30 @@ def execute_request(
             "license": "Apache-2.0 (upstream package)",
         }
 
+    root: Path | None = None
+    runs_dir: Path | None = None
+    guarded_candidates: list[dict[str, Any]] | None = None
+    guarded_submission_path: str | None = None
+    if operation in {"run_orchestrator", "run_vqcc_chain", "validate_submission"}:
+        root = _workspace_root(workspace_root)
+        if operation == "validate_submission":
+            guarded_submission_path = _safe_workspace_path(payload.get("path"), root, "path")
+        else:
+            run_id = str(payload.get("run_id", uuid.uuid4().hex))
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", run_id):
+                raise AdapterError("run_id contains unsupported characters.")
+            runs_dir = root / ".nexus" / "cvcc-runs" / run_id
+            runs_dir.mkdir(parents=True, exist_ok=True)
+            candidates = payload.get("candidates", [])
+            if not isinstance(candidates, list):
+                raise AdapterError("candidates must be a list.")
+            if operation == "run_vqcc_chain":
+                guarded_candidates = _guard_candidate_paths(candidates, root)
+            else:
+                if any(not isinstance(candidate, dict) for candidate in candidates):
+                    raise AdapterError("Every candidate must be a JSON object.")
+                guarded_candidates = candidates
+
     try:
         from auto_mvp import operations as cvcc
     except ImportError as exc:
@@ -154,45 +181,29 @@ def execute_request(
             meta_mvp=float(payload.get("meta_mvp", 30.0)),
             S=payload.get("S"),
         )
-    elif operation in {"run_orchestrator", "run_vqcc_chain", "validate_submission"}:
-        root = _workspace_root(workspace_root)
-        run_id = str(payload.get("run_id", uuid.uuid4().hex))
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", run_id):
-            raise AdapterError("run_id contains unsupported characters.")
-        runs_dir = root / ".nexus" / "cvcc-runs" / run_id
-        runs_dir.mkdir(parents=True, exist_ok=True)
-
-        if operation == "run_orchestrator":
-            candidates = payload.get("candidates", [])
-            if not isinstance(candidates, list):
-                raise AdapterError("candidates must be a list.")
-            result = cvcc.run_orchestrator(
-                candidates=candidates,
-                config=payload.get("config"),
-                runs_dir=runs_dir,
-                best_S=payload.get("best_S"),
-            )
-        elif operation == "run_vqcc_chain":
-            candidates = payload.get("candidates", [])
-            if not isinstance(candidates, list):
-                raise AdapterError("candidates must be a list.")
-            result = cvcc.run_vqcc_chain(
-                config=payload.get("config"),
-                candidates=_guard_candidate_paths(candidates, root),
-                runs_dir=runs_dir,
-                best_S=payload.get("best_S"),
-            )
-        else:
-            path = _safe_workspace_path(payload.get("path"), root, "path")
-            result = cvcc.validate_submission(
-                path,
-                task_statuses=payload.get("task_statuses"),
-                mode=str(payload.get("mode", "full")),
-            )
+    elif operation == "run_orchestrator":
+        result = cvcc.run_orchestrator(
+            candidates=guarded_candidates or [],
+            config=payload.get("config"),
+            runs_dir=runs_dir,
+            best_S=payload.get("best_S"),
+        )
+    elif operation == "run_vqcc_chain":
+        result = cvcc.run_vqcc_chain(
+            config=payload.get("config"),
+            candidates=guarded_candidates or [],
+            runs_dir=runs_dir,
+            best_S=payload.get("best_S"),
+        )
+    elif operation == "validate_submission":
+        result = cvcc.validate_submission(
+            guarded_submission_path,
+            task_statuses=payload.get("task_statuses"),
+            mode=str(payload.get("mode", "full")),
+        )
     else:
         raise AdapterError("Unsupported CVCC operation.")
 
-    # Fail loudly if an upstream result cannot be represented in the wire format.
     try:
         json.dumps(result, ensure_ascii=False, allow_nan=False)
     except (TypeError, ValueError) as exc:
