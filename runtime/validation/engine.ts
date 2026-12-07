@@ -24,13 +24,20 @@ function requireText(value: unknown, field: string, max = 4000): asserts value i
   }
 }
 
-function validateProof(proof: ProofEvidence, index: number): void {
+function validateProof(proof: ProofEvidence, index: number, artifactSha256: string): void {
   if (!proof || typeof proof !== "object") throw new Error(`Invalid proof at index ${index}.`);
   requireText(proof.proofId, `proofs[${index}].proofId`, 120);
+  requireText(proof.artifactSha256, `proofs[${index}].artifactSha256`, 64);
   requireText(proof.statement, `proofs[${index}].statement`);
   requireText(proof.scope, `proofs[${index}].scope`);
   requireText(proof.tool, `proofs[${index}].tool`, 200);
 
+  if (!SHA256_RE.test(proof.artifactSha256)) {
+    throw new Error(`Invalid artifact digest for proof ${proof.proofId}.`);
+  }
+  if (proof.artifactSha256.toLowerCase() !== artifactSha256.toLowerCase()) {
+    throw new Error(`Proof ${proof.proofId} refers to a different artifact version.`);
+  }
   if (!PROOF_KINDS.has(proof.kind)) throw new Error(`Invalid proof kind for ${proof.proofId}.`);
   if (!PROOF_STATUSES.has(proof.status)) throw new Error(`Invalid proof status for ${proof.proofId}.`);
   if (!EVIDENCE_ORIGINS.has(proof.origin)) throw new Error(`Invalid evidence origin for ${proof.proofId}.`);
@@ -52,9 +59,12 @@ function validateProof(proof: ProofEvidence, index: number): void {
 /**
  * Aggregates evidence produced by trusted validation adapters.
  *
- * ACCEPTED means every required proof is PROVEN and its evidence is attested.
+ * ACCEPTED means every required proof is PROVEN, refers to the exact artifact
+ * digest in this report and has been attested by a trusted verifier.
  * It does not mean that the whole program is correct for every possible input.
- * Unverified client declarations never satisfy a required proof.
+ *
+ * This is a pure aggregation function, not an authentication boundary.
+ * Callers must obtain attested evidence from a server-side CSG verifier.
  */
 export function createValidationReport(input: ValidationInput, generatedAt = new Date().toISOString()): ValidationReport {
   requireText(input?.runId, "runId", 160);
@@ -81,7 +91,7 @@ export function createValidationReport(input: ValidationInput, generatedAt = new
     throw new Error("Invalid validation input: required proof IDs must be unique.");
   }
 
-  input.proofs.forEach(validateProof);
+  input.proofs.forEach((proof, index) => validateProof(proof, index, input.artifact.sha256));
   const proofMap = new Map<string, ProofEvidence>();
   for (const proof of input.proofs) {
     if (proofMap.has(proof.proofId)) throw new Error(`Duplicate proof ID: ${proof.proofId}`);
