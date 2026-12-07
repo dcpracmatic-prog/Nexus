@@ -6,6 +6,7 @@ on:
     paths:
       - "runtime/**"
       - "src/**"
+      - "server.ts"
       - "tests/**"
       - "package.json"
       - "package-lock.json"
