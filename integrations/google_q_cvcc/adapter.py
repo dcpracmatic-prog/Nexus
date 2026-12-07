@@ -68,6 +68,20 @@ def _validate_request(request: Any) -> tuple[str, dict[str, Any]]:
         raise AdapterError("Unsupported CVCC operation.")
     if not isinstance(payload, dict):
         raise AdapterError("payload must be a JSON object.")
+    allowed_payload_fields = {
+        "capabilities": set(),
+        "evaluate_candidate": {"candidate", "meta_mvp", "margin", "best_S"},
+        "apply_morph_tunnel": {"call_graph", "rules", "method"},
+        "decode_json_config": {"config"},
+        "check_integrity": {"evidence"},
+        "promotion_gate": {"meta_mvp", "S"},
+        "run_orchestrator": {"candidates", "config", "best_S", "run_id"},
+        "run_vqcc_chain": {"candidates", "config", "best_S", "run_id"},
+        "validate_submission": {"path", "task_statuses", "mode", "run_id"},
+    }
+    unknown_fields = set(payload) - allowed_payload_fields[operation]
+    if unknown_fields:
+        raise AdapterError("Unsupported payload fields: " + ", ".join(sorted(unknown_fields)))
     try:
         encoded = json.dumps(request, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     except (TypeError, ValueError) as exc:
