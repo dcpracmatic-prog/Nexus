@@ -29,7 +29,7 @@ class FormalRunnerContractTests(unittest.TestCase):
             validate_request({"operation": "z3", "cbmc_only": "../../etc/passwd"})
 
     def test_valid_request_is_allowlisted(self) -> None:
-        self.assertEqual(validate_request({"operation": "z3"}), ("z3", 600, None))
+        self.assertEqual(validate_request({"operation": "z3"}), ("z3", 1800, None))
 
 
 class GoogleQCVCCAdapterContractTests(unittest.TestCase):
@@ -44,6 +44,8 @@ class GoogleQCVCCAdapterContractTests(unittest.TestCase):
             execute_request({"operation": "shell", "payload": {"command": "id"}})
         with self.assertRaises(AdapterError):
             execute_request({"operation": "capabilities", "payload": {}, "extra": True})
+        with self.assertRaises(AdapterError):
+            execute_request({"operation": "capabilities", "payload": {"arbitrary": True}})
 
     def test_rejects_workspace_escape(self) -> None:
         from pathlib import Path
