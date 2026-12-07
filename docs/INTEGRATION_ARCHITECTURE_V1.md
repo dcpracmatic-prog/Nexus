@@ -66,6 +66,17 @@ Para producir evidencia apta para Validation Core todavía falta:
 3. Un verificador CSG persistente del lado servidor.
 4. La conversión validada de cada obligación a ProofEvidence, sin aceptar flags del navegador.
 
+## Configuración por entorno
+
+El proceso web consulta NEXUS_CVCC_HOME, NEXUS_FORMAL_HOME y NEXUS_LOCAL_RUNNER_TOKEN sólo para mostrar configuración declarada. Esas variables en Render no se comparten automáticamente con un ordenador del usuario ni crean una sesión de runner.
+
+En el host Local Runner se configura por separado:
+- NEXUS_CVCC_HOME: raíz del checkout Google-Q-cvcc, si se usa desde el repositorio.
+- NEXUS_FORMAL_HOME: raíz del checkout verificacion_formal.
+- NEXUS_WORKSPACE_ROOT: raíz confinada para artefactos y resultados CVCC.
+
+NEXUS_LOCAL_RUNNER_TOKEN está reservado para el futuro handshake; todavía no hay un protocolo de autenticación implementado con ese valor. No debe interpretarse como conexión o autorización activa.
+
 ## Fronteras de confianza
 
 server.ts sólo expone GET /api/integrations/capabilities. No hay endpoint público para ejecutar terminal, notebooks, Z3, CBMC ni AUTO_MVP.
