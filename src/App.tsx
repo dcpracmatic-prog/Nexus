@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { subscribeToAuth, fetchCollection, saveDocument, deleteDocument } from "./lib/firebase";
 import {
-  GUEST_USER,
   loadSessionUser,
   persistSessionUser,
   type NexusSessionUser
@@ -12,7 +11,6 @@ import { NexusSettings, NexusSettingsState } from "./components/NexusSettings";
 import { DEFAULT_NEXUS_VISION, NexusVisionState } from "./components/NexusVision";
 import { ExitEvaluation } from "../runtime/vision";
 import type { ExitReport } from "../runtime/release/analyzer";
-import { encryptNexusPackage } from "../runtime/package/nexusPackage";
 import { DEFAULT_CAPABILITIES, ExternalCapability } from "../runtime/capabilities";
 import {
   loadResourcesFromStorage,
@@ -249,31 +247,6 @@ export default function App() {
     if (!user.isGuest) await saveDocument("systemConfigs", "nexus", newSettings, user.uid);
   };
 
-  const handleExportNexusPackage = async (passphrase: string) => {
-    const identity = user.uid || GUEST_USER.uid;
-    const envelope = await encryptNexusPackage(identity, passphrase, {
-      version: "NEXUS-EXIT-ARCHITECTURE-1.0",
-      workspaceContext: nexusVision,
-      declaredVision,
-      exitEvaluation,
-      exitReport,
-      capabilities,
-      identity: { userId: identity },
-      settings: nexusSettings,
-      resources: nexusResources,
-      connections,
-      sharedByModule,
-      exportedAt: new Date().toISOString()
-    });
-    const blob = new Blob([JSON.stringify(envelope)], { type: "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "nexus-project.nexus.pkg";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
       <Header
@@ -312,7 +285,6 @@ export default function App() {
             settings={nexusSettings}
             onChange={handleSaveNexusSettings}
             user={user}
-            onExportPackage={handleExportNexusPackage}
             capabilities={capabilities}
             onAddCapability={handleAddCapability}
             onToggleCapability={handleToggleCapability}
