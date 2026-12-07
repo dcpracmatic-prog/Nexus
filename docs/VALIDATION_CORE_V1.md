@@ -11,17 +11,20 @@ The first implementation provides the evidence contract and outcome aggregation.
 Each proof record contains:
 
 - a stable `proofId` and proof class;
+- the SHA-256 digest of the exact artifact version that was checked;
 - a status: `PROVEN`, `REFUTED`, `UNRESOLVED` or `NOT_RUN`;
 - the exact statement and domain/scope being checked;
 - tool name/version, elapsed time and optional case count;
 - optional counterexample and trusted assumptions;
 - evidence origin and an attestation reference.
 
+A proof whose artifact digest does not exactly match the report's artifact is rejected as stale or unrelated evidence.
+
 The aggregation layer returns:
 
 | Outcome | Meaning |
 |---|---|
-| `ACCEPTED` | Every required obligation is `PROVEN` and its evidence is attested by a trusted server-side verifier. |
+| `ACCEPTED` | Every required obligation is `PROVEN`, is bound to the report's artifact digest and is attested by a trusted server-side verifier. |
 | `REJECTED` | At least one attested proof found a counterexample. |
 | `INCOMPLETE` | Required evidence is missing, not executed, unresolved or not attested. |
 
@@ -42,7 +45,7 @@ The source repository `dcpracmatic-prog/verificacion_formal` is licensed under E
 
 ## Security boundary
 
-This core is an evidence aggregator, not a sandbox. A future Local Runner or remote worker must:
+This core is a pure evidence aggregator, not an authentication boundary or sandbox. A future Local Runner or remote worker must:
 
 - authenticate runner-to-NEXUS communication;
 - verify CSG attestations server-side before setting `attested: true`;
@@ -50,6 +53,8 @@ This core is an evidence aggregator, not a sandbox. A future Local Runner or rem
 - apply process, memory, CPU, wall-clock and output limits;
 - isolate untrusted builds/tests from the NEXUS web process;
 - never accept a browser-provided `attested` flag as proof of verification.
+
+The `attested` field is an internal post-verification property. It must not be accepted from untrusted browser input.
 
 The NEXUS web process must not expose a general-purpose shell or Jupyter kernel to the public Internet.
 
