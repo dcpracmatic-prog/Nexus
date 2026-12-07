@@ -11,6 +11,7 @@ const artifact = {
 function proof(overrides: Partial<ProofEvidence> = {}): ProofEvidence {
   return {
     proofId: "no-overflow",
+    artifactSha256: artifact.sha256,
     kind: "SMT",
     status: "PROVEN",
     statement: "No existe overflow para el rango declarado.",
@@ -85,6 +86,14 @@ try {
 }
 if (!digestRejected) throw new Error("Invalid artifact digests must be rejected.");
 
+let staleEvidenceRejected = false;
+try {
+  createValidationReport(input({ proofs: [proof({ artifactSha256: "b".repeat(64) })] }));
+} catch {
+  staleEvidenceRejected = true;
+}
+if (!staleEvidenceRejected) throw new Error("Proofs for a different artifact digest must be rejected.");
+
 const exitBase = {
   declaredVision: "Correctness proof required",
   evidenceAvailable: true,
@@ -108,6 +117,7 @@ console.log(JSON.stringify({
   noObligations: noObligations.outcome,
   duplicateRejected,
   digestRejected,
+  staleEvidenceRejected,
   exitWithoutFormal: exitWithoutFormal.status,
   exitAccepted: exitAccepted.status,
   exitRejected: exitRejected.status
