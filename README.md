@@ -1,461 +1,145 @@
-# **Nexus™**
+# NEXUS — BASE V1
 
-«Construye con IA sin perder el control de lo que construiste.»
+**Línea de producto:** base oficial (platform) — creación gobernada + exit gate. Ver [`docs/BASE_V1.md`](docs/BASE_V1.md).
 
-Nexus™ es un runtime de creación computacional asistida diseñado para que la inteligencia artificial pueda ayudarte a construir, analizar y experimentar sin convertirse en la autoridad sobre aquello que crea: Nexus separa explícitamente intención, interpretación, capacidades, autorización, ejecución, observación, verificación y liberación, manteniendo al usuario como autoridad sobre lo que quiere hacer y aplicando controles deterministas sobre lo que el sistema puede hacer.
 
-¿Qué es Nexus?
+Plataforma de **creación computacional gobernada**. Una persona —con o sin conocimientos de programación— puede construir aplicaciones, sistemas o artefactos digitales de forma libre y no lineal, conservando el control sobre lo creado y sobre las condiciones bajo las cuales algo puede salir al exterior.
 
-Nexus convierte la interacción con IA en un proceso gobernado de creación.
+**Producto (UI):** módulos funcionales **Crear / Analizar / Experimentar / Recursos / Management / Render**, más **Ajustes** y el **Exit Gate** (salida MVP gobernada) y respaldo `.nexus.pkg` cuando está cableado. La validación de calidad vive en el **repositorio** (scripts CI), no como centro de la interfaz.
 
-En lugar de permitir que un modelo interprete una instrucción y ejecute directamente cualquier acción, Nexus introduce una cadena de control:
+NEXUS no sustituye GitHub, Google Workspace, AWS ni otros ecosistemas: actúa como **capa de creación** sobre ellos. La IA **interpreta, informa, organiza y propone**; la **autoridad** sobre intención, alcance, conexión, transformación y salida permanece en el usuario.
 
-INTENCIÓN DEL USUARIO
-        ↓
-INTERPRETACIÓN
-        ↓
-OPERACIÓN
-        ↓
-ALCANCE
-        ↓
-AUTORIZACIÓN
-        ↓
-LÓGICA
-        ↓
-SANDBOX
-        ↓
-EJECUCIÓN
-        ↓
-OBSERVACIÓN
-        ↓
-VERIFICACIÓN
-        ↓
-DECISIÓN
-        ↓
-PROMOCIÓN EXPLÍCITA
+> “Construye con IA sin perder el control de lo que construiste.”  
+> “Nada es perfecto. Avanzamos compartiendo lo bueno.”
 
-La idea fundamental es sencilla:
+## Cómo ejecutar
 
-«La inteligencia puede proponer. La autoridad decide.»
+**Requisitos:** Node.js
 
-Un modelo puede interpretar una intención, generar una propuesta o analizar un resultado, pero no obtiene automáticamente permiso para modificar recursos, ejecutar operaciones, acceder a capacidades externas o publicar una creación.
+```bash
+npm install
+npm run dev
+```
 
-El problema que Nexus aborda
+La app arranca en **modo invitado local** (sin Google). Firebase/Google es opcional.
 
-Los sistemas de creación asistida por IA suelen combinar demasiadas responsabilidades dentro del mismo flujo:
+Opcional: producción local
 
-- interpretar lo que quiere el usuario;
-- generar contenido;
-- ejecutar acciones;
-- acceder a herramientas;
-- modificar recursos;
-- utilizar credenciales;
-- decidir si el resultado es correcto;
-- y determinar cuándo algo está listo para salir del sistema.
+```bash
+npm run build
+npm start
+```
 
-Nexus separa esas responsabilidades.
 
-Esto permite construir con IA manteniendo una frontera clara entre:
+## Demo competitiva (5 minutos)
 
-Inteligencia ≠ Autoridad
-Conectar ≠ Autorizar
-Ejecutar ≠ Publicar
-Crear ≠ Liberar
-Validar ≠ Promover
-Acceder ≠ Poseer autoridad
+Modo **invitado local** por defecto — no hace falta Google/Firebase.
 
-Cómo funciona
+```bash
+git clone <repo> && cd Nexus-git
+npm install
+npm run dev
+# abre http://localhost:3000
+```
 
-Nexus trabaja mediante módulos especializados que permiten construir y analizar una creación sin obligar al sistema a convertirla inmediatamente en un producto externo.
+1. **Crear (≈1 min)**  
+   - Pestaña **Crear**.  
+   - Intención: `MVP de onboarding gobernado para demos`.  
+   - Nombre: `demo-mvp.md`, formato Markdown.  
+   - Contenido (pegar):
 
-Create
+```markdown
+# Demo MVP — NEXUS
 
-Espacio para construir y desarrollar.
+## Propósito
+Mostrar creación gobernada: el usuario conserva la autoridad.
 
-El usuario puede proporcionar información, archivos y contexto explícitamente. El sistema puede utilizar inteligencia artificial para ayudar con la interpretación y construcción, pero la autoridad permanece fuera del modelo.
+## Alcance
+- Artefacto markdown local
+- Sin llamadas de red
+- Salida sólo vía Exit Gate
 
-Analyze
+## Criterio de listo
+El documento describe el flujo Crear → Analizar → Render → READY.
+```
 
-Permite estudiar una creación, sus componentes y su comportamiento.
+   - **Guardar en Recursos** (queda en el almacén in-app / localStorage).
 
-El análisis puede utilizar contexto proporcionado explícitamente por el usuario y producir observaciones que posteriormente pueden convertirse en evidencia.
+2. **Analizar (≈1 min)**  
+   - Pestaña **Analizar** → selecciona `demo-mvp.md`.  
+   - **Analizar (local)** → tamaño, estructura, riesgos e invariantes (sin LLM).  
+   - Opcional: refuerzo Ollama si está corriendo.
 
-Experiment
+3. **Management (opcional, ≈30 s)**  
+   - Conecta **Crear → Analizar** (o Analizar → Render) con el artefacto.  
+   - Patrón: `TAB A → USUARIO → TAB B` (sin puente automático).
 
-Espacio para experimentar sin convertir automáticamente una prueba en una modificación permanente.
+4. **Render + Exit Gate (≈2 min)**  
+   - Pestaña **Render** → selecciona `demo-mvp.md` (preview con contenido real).  
+   - En **Salida / MVP**: visión final, p.ej.  
+     `MVP documenta onboarding gobernado local sin dependencias externas.`  
+   - Marca: visión confirmada + evidencia de pruebas + aprobación explícita.  
+   - **Evaluar y pasar por Gate** → estado **READY**.  
+   - **Descargar MVP + informe** → artefacto + `*.nexus-report.json`.
 
-Las operaciones experimentales utilizan estado controlado y efímero.
+5. **Ajustes (opcional)**  
+   - Tema, capacidades externas registradas (registrar ≠ autorizar), respaldo `.nexus.pkg`.
 
-Resources
+**Wedge que se demuestra:** autoridad del usuario, evidencia real del artefacto, salida controlada. Sin Gemini, sin Validation Lab, sin flota de agentes.
 
-Permite trabajar con recursos disponibles para Nexus.
 
-El acceso a una capacidad no implica autorización global para utilizarla.
+## Validación para desarrolladores (repo, no UI)
 
-Management
+```bash
+npm run lint          # Typecheck
+npm run build         # Build cliente + servidor
+npm run test:runtime  # Gate de release / runtime (tests/releaseGate.test.ts)
+```
 
-Permite establecer relaciones explícitas entre los elementos que el usuario decide vincular.
+Estas comprobaciones son calidad de ingeniería en CI/local. **No** hay un “Validation Lab” como producto en la UI.
 
-Nexus no asume que dos módulos, recursos o componentes están relacionados simplemente porque puedan estarlo.
+## Intérprete (sin Gemini)
 
-Render
+El camino de chat / interpretación es:
 
-Permite visualizar y revisar el resultado.
+1. **LLaMA vía Ollama local** (`OLLAMA_URL`, `LLAMA_MODEL`)
+2. Si Ollama no está disponible → **respaldo determinista local** (no inventa evidencia de modelo)
 
-Render representa una etapa de presentación y evaluación. Render no significa publicación.
+No se requiere `GEMINI_API_KEY`. Copia `.env.example` a `.env` si quieres ajustar Ollama:
 
-Capacidades externas
+```bash
+OLLAMA_URL=http://127.0.0.1:11434/api/chat
+LLAMA_MODEL=llama3.2:3b
+```
 
-Nexus puede trabajar con diferentes tipos de capacidades:
+Principio operativo: `LLaMA interpreta → NEXUS arbitra → evidencia demuestra → el usuario decide`.
 
-- modelos de IA;
-- APIs;
-- SDKs;
-- MCP;
-- almacenamiento;
-- bases de datos;
-- servicios cloud;
-- cómputo;
-- repositorios.
+## Documentación canónica
 
-Una capacidad se registra y posteriormente se somete a las restricciones correspondientes.
+Sólo estos cinco documentos en `docs/`:
 
-El principio fundamental es:
+| Documento | Contenido |
+|-----------|-----------|
+| [`docs/ACTA_CONCEPTO_NEXUS.md`](docs/ACTA_CONCEPTO_NEXUS.md) | Naturaleza del sistema y principio rector |
+| [`docs/FUNDAMENTALES.md`](docs/FUNDAMENTALES.md) | Autoridad, evidencia, constitución, promoción |
+| [`docs/VISION_NEXUS.md`](docs/VISION_NEXUS.md) | Visión de producto y capa de creación |
+| [`docs/OPERATIVE_V1.md`](docs/OPERATIVE_V1.md) | Corte operativo V1 y límites deliberados |
+| [`docs/SANDBOX_V1.md`](docs/SANDBOX_V1.md) | Sandbox efímero de aplicación (no kernel) |
 
-CREDENCIAL ≠ AUTORIDAD GLOBAL
+## Límites honestos de V1 (OPERATIVE_V1)
 
-Una credencial puede permitir técnicamente una operación, pero Nexus determina si esa operación está permitida dentro del contexto y alcance solicitado.
+- Análisis de artefacto **estático** / por señales; no prueba exhaustiva de comportamiento.
+- Confirmación de pruebas V1 = **evidencia declarada** por el usuario; no ejecución automática completa del MVP.
+- Sandbox de Render = barrera de **aplicación/proceso**, no contenedor/kernel de seguridad.
+- Credenciales de terceros y secretos de producción requieren backend dedicado.
+- Salida JSON = interoperabilidad V1, no empaquetador universal de ejecutables.
+- `Render ≠ publish`. `Execute ≠ expose`. Sólo salida `READY` con aprobación explícita puede promoverse.
+- `No Evidence → No Success Claim`.
 
-Inteligencia artificial
+## English (short)
 
-Nexus puede utilizar modelos locales o externos.
+NEXUS is a **governed computational creation** platform: product UI is creation modules + exit gate; developer validation is `npm run test:runtime` / lint / build. Interpreter path is **local LLaMA/Ollama** with a deterministic fallback — **not Gemini**.
 
-La arquitectura permite trabajar con diferentes proveedores y modelos sin convertir ninguno de ellos en la autoridad del sistema.
+## Licencia
 
-El flujo conceptual es:
-
-MODELO
-  ↓
-INTERPRETACIÓN
-  ↓
-INTENCIÓN NEXUS
-  ↓
-REGLAS Y AUTORIZACIÓN
-  ↓
-ACTION GATE
-  ↓
-EJECUCIÓN
-
-El modelo puede aportar inteligencia semántica.
-
-El runtime conserva el control operacional.
-
-Action Gate
-
-El Action Gate constituye una frontera entre una operación solicitada y su ejecución.
-
-Antes de permitir una acción se evalúan elementos como:
-
-- capacidad solicitada;
-- operación;
-- módulo autorizado;
-- alcance;
-- destino;
-- autorización del usuario;
-- permisos requeridos;
-- restricciones deterministas.
-
-Una operación que no cumple las condiciones necesarias no debe ejecutarse simplemente porque el modelo la haya solicitado.
-
-Arbitraje determinista
-
-Nexus incorpora un mecanismo interno de arbitraje determinista para evaluar observaciones y restricciones.
-
-Las decisiones fundamentales son:
-
-PASS
-REVIEW
-REJECT
-
-El sistema puede detectar, por ejemplo:
-
-- operaciones no autorizadas;
-- acceso fuera del alcance;
-- recursos protegidos sin autorización;
-- conflictos entre observaciones;
-- condiciones que requieren revisión.
-
-Cuando existen señales incompatibles dentro del mismo contexto, el sistema puede producir:
-
-REVIEW
-
-en lugar de resolver silenciosamente el conflicto.
-
-Esto permite mantener separadas la interpretación probabilística de la IA y la decisión determinista del runtime.
-
-Sandbox
-
-Las operaciones que necesitan ejecución se mantienen dentro de un entorno controlado.
-
-El sandbox de Nexus está diseñado para:
-
-- limitar el tiempo de ejecución;
-- limitar la salida;
-- utilizar estado efímero;
-- evitar ejecución arbitraria de shell;
-- destruir el estado temporal después de su uso;
-- impedir que una prueba se convierta automáticamente en una modificación persistente.
-
-La implementación actual representa una frontera de aislamiento a nivel de proceso/aplicación. No pretende sustituir una frontera de seguridad de kernel, contenedor o máquina virtual para ejecutar código arbitrariamente no confiable.
-
-Nexus evita presentar como garantía de seguridad aquello que técnicamente no puede garantizar.
-
-Evidencia antes de afirmar éxito
-
-Nexus diferencia entre haber creado algo y haber demostrado que funciona.
-
-La evidencia se entiende progresivamente:
-
-IMPLEMENTED
-    ↓
-EXECUTED
-    ↓
-TESTED
-    ↓
-VERIFIED
-    ↓
-VALIDATED
-    ↓
-PROMOTABLE
-    ↓
-EXTERNAL
-
-Por ello:
-
-«No Evidence → No Success Claim»
-
-La existencia de un archivo, una ejecución o una respuesta de un modelo no constituye por sí misma una demostración de que el resultado sea correcto.
-
-Promoción y liberación
-
-Una creación puede existir dentro de Nexus sin estar lista para salir.
-
-El proceso de liberación analiza el artefacto y su evidencia antes de permitir una promoción.
-
-La separación es deliberada:
-
-CREAR
-  ≠
-LIBERAR
-
-Un resultado puede:
-
-- permanecer como experimento;
-- requerir revisión;
-- ser rechazado;
-- continuar dentro del sandbox;
-- o ser promovido después de cumplir las condiciones requeridas.
-
-La liberación externa requiere autorización explícita.
-
-Paquetes ".nexus.pkg"
-
-Nexus utiliza un formato de paquete persistente para conservar el estado computacional interno de una creación.
-
-El paquete puede contener información como:
-
-- identidad;
-- manifiesto;
-- recursos;
-- componentes;
-- relaciones;
-- políticas;
-- experimentos;
-- procedencia;
-- evidencia;
-- artefactos;
-- estado de ejecución.
-
-El paquete ".nexus.pkg" funciona como contenedor interno persistente y puede utilizar cifrado para mantener el contenido dentro de la frontera operacional de Nexus.
-
-Esto no debe confundirse con la publicación de una aplicación.
-
-GUARDAR ≠ PUBLICAR
-
-Frontera externa
-
-La arquitectura busca mantener una separación explícita entre Nexus y el mundo exterior:
-
-MUNDO EXTERNO
-      ↓
-     GATE
-      ↓
-    NEXUS
-      ↓
-NEXUS PACKAGE
-      ↓
-   SANDBOX
-
-Y para una salida:
-
-SANDBOX
-   ↓
-VERIFICACIÓN
-   ↓
-PROMOTION GATE
-   ↓
-AUTORIZACIÓN
-   ↓
-GATE
-   ↓
-MUNDO EXTERNO
-
-Una creación no validada permanece dentro del sistema por defecto.
-
-Privacidad y control
-
-Nexus sigue un enfoque de minimización de exposición.
-
-La arquitectura permite controlar:
-
-- qué capacidad se utiliza;
-- qué operación se solicita;
-- desde qué módulo;
-- con qué alcance;
-- hacia qué destino;
-- bajo qué autorización.
-
-Cuando se utilizan proveedores externos, Nexus puede controlar qué información se envía desde el runtime y bajo qué autorización, pero las políticas posteriores de tratamiento de datos del proveedor externo siguen siendo responsabilidad de dicho proveedor.
-
-Para escenarios donde la máxima contención sea necesaria, los modelos locales permiten evitar el envío de información fuera del entorno controlado.
-
-Seguridad por diseño
-
-Nexus utiliza una estrategia de contención múltiple:
-
-CONTROL DE CAPACIDAD
-        +
-AUTORIZACIÓN
-        +
-ARBITRAJE DETERMINISTA
-        +
-ACTION GATE
-        +
-SANDBOX
-        +
-EVIDENCIA
-        +
-PROMOTION GATE
-
-Ninguna de estas capas pretende sustituir a las demás.
-
-Una credencial no sustituye autorización.
-
-Un sandbox no demuestra corrección.
-
-Una prueba no equivale a validación.
-
-Una validación no equivale a publicación.
-
-Filosofía
-
-Nexus parte de una premisa:
-
-«Una visión clara + interacción estratégica = creación cada vez más certera.»
-
-“Certera” no significa perfecta.
-
-Significa que el resultado puede evaluarse respecto de una intención, un contexto, unas restricciones y una evidencia concretas.
-
-Nexus no intenta eliminar la incertidumbre de la creación asistida por IA.
-
-Intenta hacerla visible, controlable y verificable.
-
-Arquitectura conceptual
-
-                    ┌───────────────────┐
-                    │      USUARIO         │
-                    │     INTENCIÓN        │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │     NEXUS AI         │
-                    │   INTERPRETACIÓN     │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │  INTENT RESOLVER     │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │  OPERATION OBJECT     │
-                    └─────────┬─────────┘
-                              │
-                 ┌────────────┴────────────┐
-                 ▼                         ▼
-        ┌─────────────────┐       ┌─────────────────┐
-        │  CAPABILITIES      │       │     LOGIC          │
-        │  AUTHORIZATION     │       │   ARBITRATION      │
-        └────────┬────────┘       └────────┬────────┘
-                 └────────────┬────────────┘
-                              ▼
-                    ┌───────────────────┐
-                    │    ACTION GATE       │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │      SANDBOX         │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │    OBSERVATION       │
-                    │   VERIFICATION       │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │ PROMOTION / REVIEW   │
-                    └─────────┬─────────┘
-                              │
-                         EXPLICIT
-                       AUTHORIZATION
-                              │
-                              ▼
-                         EXTERNAL
-
-Principios fundamentales
-
-Nexus se construye alrededor de estos principios:
-
-1. El usuario conserva la autoridad sobre la intención.
-2. La inteligencia artificial no obtiene autoridad automáticamente.
-3. Las capacidades externas requieren autorización.
-4. Las operaciones deben respetar su alcance.
-5. Las pruebas deben producir evidencia.
-6. Las creaciones no validadas permanecen contenidas.
-7. La ejecución no implica publicación.
-8. La validación no implica promoción automática.
-9. Los conflictos deben hacerse visibles.
-10. Las limitaciones del sistema deben declararse explícitamente.
-
-
-Nexus no intenta construir una IA que tenga más control.
-
-Intenta construir un entorno donde la IA pueda ser más útil sin convertirse en la autoridad sobre lo que el usuario está construyendo.
-
-«Construye con IA.
-Conserva la intención.
-Controla la ejecución.
-Exige evidencia.
-Decide qué sale.
-
-Licencia
-
-Nexus™ se distribuye bajo la licencia:
-
-`GNU General Public License v3.0 (GPL-3.0).`
+Ver [`LICENSE`](LICENSE).

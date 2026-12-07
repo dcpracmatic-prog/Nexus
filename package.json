@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "nexus",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,10 +9,10 @@
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:runtime": "tsx tests/releaseGate.test.ts"
+    "test:runtime": "tsx tests/releaseGate.test.ts",
+    "test:reactive": "tsx tests/reactiveCompute.test.ts"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "dotenv": "^17.2.3",
