@@ -2,13 +2,11 @@
 
 **Línea de producto:** base oficial (platform) — creación gobernada + exit gate. Ver [`docs/BASE_V1.md`](docs/BASE_V1.md).
 
-Plataforma de **creación computacional gobernada**. Una persona —con o sin conocimientos de programación— puede construir aplicaciones, sistemas o artefactos digitales de forma libre y no lineal, conservando el control sobre lo creado y sobre las condiciones bajo las cuales algo puede salir al exterior.
+Plataforma de **ingeniería computacional asistida y gobernada**. Una persona puede construir aplicaciones, sistemas o artefactos digitales con ayuda de IA, herramientas de desarrollo y ejecución distribuida, conservando autoridad sobre intención, alcance, conexiones y publicación.
 
-**Producto (UI):** módulos funcionales **Crear / Analizar / Experimentar / Recursos / Management / Render**, más **Ajustes** y el **Exit Gate**. El respaldo cifrado `.nexus.pkg` es legado de la base actual y queda fuera de la nueva dirección de producto; su retirada funcional será parte de la migración posterior.
+**Producto (UI):** módulos Crear / Analizar / Experimentar / Recursos / Management / Render, Ajustes y Exit Gate. El formato cifrado propietario `.nexus.pkg` fue retirado; los artefactos se gestionan como archivos y recursos normales. La retirada no elimina HTTPS/TLS ni la protección de credenciales y secretos.
 
-NEXUS no sustituye GitHub, Google Workspace, AWS ni otros ecosistemas: actúa como **capa de ingeniería** sobre ellos. La IA interpreta, informa, organiza y propone; la autoridad sobre intención, alcance, conexión, transformación y salida permanece en el usuario.
-
-> Construye con IA sin perder el control de lo que construiste.
+NEXUS no sustituye GitHub, AWS, Google Workspace ni otros ecosistemas: actúa como plano de control y coordinación sobre ellos. La IA propone; los runners ejecutan; los validadores independientes producen evidencia; CSG acredita autoría, integridad y procedencia; el usuario conserva la decisión de promoción.
 
 ## Cómo ejecutar
 
@@ -18,8 +16,6 @@ Requisitos: Node.js.
 npm install
 npm run dev
 ```
-
-La app arranca en modo invitado local. Firebase/Google es opcional.
 
 Para producción local:
 
@@ -38,13 +34,13 @@ npm run test:reactive
 npm run test:validation
 ```
 
-El **Validation Core V1** define un protocolo independiente del solver para registrar obligaciones, alcance, resultados tri-valentes, contraejemplos, supuestos y procedencia. El Exit Gate puede exigir un informe formal atestado antes de marcar una salida como READY.
+El **Validation Core V1** define un protocolo de evidencia independiente del solver: obligaciones, alcance, resultados tri-valentes, contraejemplos, supuestos y procedencia. El Exit Gate puede exigir un informe formal atestado antes de marcar una salida como READY.
 
-**Límite de esta primera entrega:** todavía no ejecuta Z3, CBMC ni código de usuario. El endpoint `/api/validation/capabilities` expone explícitamente que la ejecución y la verificación de atestaciones aún no están conectadas. No se presenta el agregador como sandbox ni como prueba de corrección universal. Consulta [`docs/VALIDATION_CORE_V1.md`](docs/VALIDATION_CORE_V1.md).
+**Límite de esta entrega:** aún no ejecuta Z3, CBMC ni código de usuario. El endpoint `/api/validation/capabilities` indica que la ejecución y la verificación criptográfica de atestaciones no están conectadas. No se presenta el agregador como sandbox ni como prueba de corrección universal. Consulta [`docs/VALIDATION_CORE_V1.md`](docs/VALIDATION_CORE_V1.md).
 
 ## Arquitectura objetivo
 
-NEXUS se organiza como plano de control y una malla de ejecución: Local Runner, servicios cloud como Render, workers especializados y proveedores LLM intercambiables. Los modelos generan y revisan propuestas; los validadores independientes producen evidencia. CSG se reserva para autoría, integridad y procedencia del trabajo, no para sustituir el verificador.
+NEXUS se organiza como plano de control y una malla de ejecución: Local Runner, servicios cloud como Render, workers especializados y proveedores LLM intercambiables. Terminal y Jupyter se conectarán mediante runners controlados, no exponiendo shells o kernels al público. CSG queda limitado a autoría, integridad y procedencia del trabajo; no sustituye a los validadores técnicos.
 
 ## Documentación canónica
 
@@ -59,9 +55,9 @@ NEXUS se organiza como plano de control y una malla de ejecución: Local Runner,
 
 ## Regla operativa
 
-`LLM propone → NEXUS orquesta → runner ejecuta → validadores producen evidencia → CSG atesta procedencia → Exit Gate decide → usuario autoriza promoción`.
+`LLM propone → NEXUS planifica → runner ejecuta → validadores producen evidencia → CSG atesta procedencia → Exit Gate evalúa → usuario autoriza promoción`.
 
-La evidencia no debe confundirse con una declaración del usuario, la salida de un LLM o una respuesta de un worker no autenticado.
+La declaración de un usuario, la salida de un LLM o una respuesta de un worker no autenticado no equivalen a evidencia verificada.
 
 ## Licencia
 
