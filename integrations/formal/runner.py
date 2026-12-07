@@ -31,6 +31,8 @@ def validate_request(request: Any) -> tuple[str, int, str | None]:
     if set(request) - {"operation", "timeout_seconds", "cbmc_only"}:
         raise FormalRunnerError("Request contains unsupported fields.")
     operation = request.get("operation")
+    if not isinstance(operation, str):
+        raise FormalRunnerError("operation must be a string.")
     if operation not in ALLOWED_OPERATIONS:
         raise FormalRunnerError("operation must be z3 or cbmc.")
     timeout = request.get("timeout_seconds", 1800)
