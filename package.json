@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "test:runtime": "tsx tests/releaseGate.test.ts",
     "test:reactive": "tsx tests/reactiveCompute.test.ts",
-    "test:validation": "tsx tests/formalValidation.test.ts"
+    "test:validation": "tsx tests/formalValidation.test.ts",
+    "test:integrations": "tsx tests/integrationCatalog.test.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
