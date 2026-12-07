@@ -19,6 +19,8 @@ export interface ValidationArtifact {
 
 export interface ProofEvidence {
   proofId: string;
+  /** SHA-256 of the exact artifact version that the proof checked. */
+  artifactSha256: string;
   kind: ProofKind;
   status: ProofStatus;
   statement: string;
