@@ -4,7 +4,7 @@
 
 Plataforma de **ingeniería computacional asistida y gobernada**. Una persona puede construir aplicaciones, sistemas o artefactos digitales con ayuda de IA, herramientas de desarrollo y ejecución distribuida, conservando autoridad sobre intención, alcance, conexiones y publicación.
 
-**Producto (UI):** módulos Crear / Analizar / Experimentar / Recursos / Management / Render, Ajustes y Exit Gate. El formato cifrado propietario `.nexus.pkg` fue retirado; los artefactos se gestionan como archivos y recursos normales. La retirada no elimina HTTPS/TLS ni la protección de credenciales y secretos.
+**Producto (UI):** módulos Crear / Analizar / Experimentar / Recursos / Management / Render / Workbench, Ajustes y Exit Gate. El formato cifrado propietario `.nexus.pkg` fue retirado; los artefactos se gestionan como archivos y recursos normales. La retirada no elimina HTTPS/TLS ni la protección de credenciales y secretos.
 
 NEXUS no sustituye GitHub, AWS, Google Workspace ni otros ecosistemas: actúa como plano de control y coordinación sobre ellos. La IA propone; los runners ejecutan; los validadores independientes producen evidencia; CSG acredita autoría, integridad y procedencia; el usuario conserva la decisión de promoción.
 
@@ -32,11 +32,13 @@ npm run build
 npm run test:runtime
 npm run test:reactive
 npm run test:validation
+npm run test:integrations
+python -m unittest discover -s tests -t . -p 'test_integrations.py' -v
 ```
 
 El **Validation Core V1** define un protocolo de evidencia independiente del solver: obligaciones, alcance, resultados tri-valentes, contraejemplos, supuestos y procedencia. El Exit Gate puede exigir un informe formal atestado antes de marcar una salida como READY.
 
-**Límite de esta entrega:** aún no ejecuta Z3, CBMC ni código de usuario. El endpoint `/api/validation/capabilities` indica que la ejecución y la verificación criptográfica de atestaciones no están conectadas. No se presenta el agregador como sandbox ni como prueba de corrección universal. Consulta [`docs/VALIDATION_CORE_V1.md`](docs/VALIDATION_CORE_V1.md).
+**Límite de esta entrega:** aún no ejecuta Z3, CBMC ni código de usuario. El endpoint `/api/validation/capabilities` indica que la ejecución y la verificación criptográfica de atestaciones no están conectadas. No se presenta el agregador como sandbox ni como prueba de corrección universal. Consulta [`docs/VALIDATION_CORE_V1.md`](docs/VALIDATION_CORE_V1.md) y [`docs/INTEGRATION_ARCHITECTURE_V1.md`](docs/INTEGRATION_ARCHITECTURE_V1.md).
 
 ## Arquitectura objetivo
 
