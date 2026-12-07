@@ -16,6 +16,7 @@ from typing import Any
 
 PROTOCOL = "nexus.cvcc-adapter/v1"
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
+MAX_OUTPUT_BYTES = 2 * 1024 * 1024
 MAX_RUN_ID = 80
 
 OPERATIONS = {
@@ -67,6 +68,8 @@ def _validate_request(request: Any) -> tuple[str, dict[str, Any]]:
         raise AdapterError("Request must contain exactly operation and payload.")
     operation = request.get("operation")
     payload = request.get("payload")
+    if not isinstance(operation, str):
+        raise AdapterError("operation must be a string.")
     if operation not in OPERATIONS and operation != "capabilities":
         raise AdapterError("Unsupported CVCC operation.")
     if not isinstance(payload, dict):
@@ -86,7 +89,7 @@ def _validate_request(request: Any) -> tuple[str, dict[str, Any]]:
     if unknown_fields:
         raise AdapterError("Unsupported payload fields: " + ", ".join(sorted(unknown_fields)))
     try:
-        encoded = json.dumps(request, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        encoded = json.dumps(request, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
     except (TypeError, ValueError) as exc:
         raise AdapterError("Request must contain JSON-compatible values.") from exc
     if len(encoded) > MAX_REQUEST_BYTES:
@@ -205,9 +208,11 @@ def execute_request(
         raise AdapterError("Unsupported CVCC operation.")
 
     try:
-        json.dumps(result, ensure_ascii=False, allow_nan=False)
+        encoded_result = json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")
     except (TypeError, ValueError) as exc:
         raise AdapterError("AUTO_MVP returned a value outside the JSON protocol.") from exc
+    if len(encoded_result) > MAX_OUTPUT_BYTES:
+        raise AdapterError("AUTO_MVP result exceeds the 2 MiB adapter output limit.")
     return {"protocol": PROTOCOL, "operation": operation, "result": result}
 
 
