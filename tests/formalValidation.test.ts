@@ -1,4 +1,5 @@
 import { createValidationReport } from "../runtime/validation";
+import { evaluateExit } from "../runtime/vision";
 import type { ProofEvidence, ValidationInput } from "../runtime/validation";
 
 const artifact = {
@@ -61,7 +62,7 @@ const untrusted = createValidationReport(input({
 if (untrusted.outcome !== "INCOMPLETE") throw new Error("Unattested user/worker claims must not satisfy proof requirements.");
 
 const refuted = createValidationReport(input({
-  proofs: [proof({ status: "REFUTED", counterexample: "x=4294967296" } as Partial<ProofEvidence>)]
+  proofs: [proof({ status: "REFUTED", counterexample: "x=4294967296" })]
 }));
 if (refuted.outcome !== "REJECTED") throw new Error("A verified counterexample must reject validation.");
 
@@ -84,6 +85,19 @@ try {
 }
 if (!digestRejected) throw new Error("Invalid artifact digests must be rejected.");
 
+const exitBase = {
+  declaredVision: "Correctness proof required",
+  evidenceAvailable: true,
+  testsPassed: true,
+  observedExcess: []
+};
+const exitWithoutFormal = evaluateExit({ ...exitBase, requireFormalValidation: true });
+if (exitWithoutFormal.status !== "REVIEW") throw new Error("Exit Gate must require formal evidence when configured.");
+const exitAccepted = evaluateExit({ ...exitBase, requireFormalValidation: true, validationOutcome: "ACCEPTED" });
+if (exitAccepted.status !== "READY") throw new Error("Exit Gate may be READY when required validation is accepted.");
+const exitRejected = evaluateExit({ ...exitBase, validationOutcome: "REJECTED" });
+if (exitRejected.status !== "BLOCKED") throw new Error("A verified refutation must block Exit Gate.");
+
 console.log(JSON.stringify({
   accepted: accepted.outcome,
   unresolved: unresolved.outcome,
@@ -93,5 +107,8 @@ console.log(JSON.stringify({
   refuted: refuted.outcome,
   noObligations: noObligations.outcome,
   duplicateRejected,
-  digestRejected
+  digestRejected,
+  exitWithoutFormal: exitWithoutFormal.status,
+  exitAccepted: exitAccepted.status,
+  exitRejected: exitRejected.status
 }));
