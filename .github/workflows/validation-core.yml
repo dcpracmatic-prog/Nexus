@@ -57,4 +57,4 @@ jobs:
       - name: Integration catalog tests
         run: npm run test:integrations
       - name: Local adapter contract tests
-        run: python -m unittest discover -s tests -t . -p "test_integrations.py" -v
+        run: python tests/test_integrations.py
