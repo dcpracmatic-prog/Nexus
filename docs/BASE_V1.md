@@ -1,35 +1,40 @@
 # NEXUS BASE V1
 
-**What this is:** the official product base for NEXUS as a **competitive market platform** of governed computational creation — not a validation lab, not an agent fleet, not a Gemini-dependent app.
+**What this is:** the official product base for NEXUS as a competitive platform for governed computational engineering — not a monolithic agent, not a Gemini-dependent app and not a claim of universally verified software.
 
-**SHA:** `329b38e` (placeholder — parent fills exact freeze SHA after commit)
+## In scope
 
-## In scope (this base)
+- Product UI: Crear / Analizar / Experimentar / Recursos / Management / Render.
+- Exit Gate: final vision, evidence, constitution and explicit release approval.
+- Runtime: authority, evidence, promotion, sandbox helpers and LLaMA/Ollama interpreter with deterministic fallback.
+- Validation Core V1: solver-independent evidence schema, required-obligation aggregation, tri-state proof status and optional Exit Gate enforcement.
+- LLM provider and execution-provider separation: model output is a proposal; independent runners and validators provide evidence.
+- Canonical docs: concept, fundamentals, vision, operative cut, sandbox and validation core.
 
-- Product UI: **Crear / Analizar / Experimentar / Recursos / Management / Render**
-- **Ajustes** (theme, frontier toggles, external capabilities, `.nexus.pkg` backup)
-- **Exit Gate** + final vision declaration (READY / BLOCKED; constitution + evidence)
-- Runtime: authority/evidence/promotion/sandbox helpers; interpreter = **LLaMA/Ollama** + deterministic local fallback
-- Canonical docs only: `ACTA_CONCEPTO_NEXUS`, `FUNDAMENTALES`, `VISION_NEXUS`, `OPERATIVE_V1`, `SANDBOX_V1` (+ this page)
+## Out of scope in this milestone
 
-## Out of scope (deliberate)
+- Public execution of arbitrary user code.
+- A general-purpose terminal or Jupyter kernel exposed from the public web service.
+- A production Local Runner or remote solver fleet.
+- Automatic publication to GitHub, cloud providers or third-party accounts.
+- Kernel/container isolation guarantees not yet implemented.
+- CSG adapter and cryptographic attestation verification (interface to be integrated next).
+- Legacy encrypted `.nexus.pkg` backup flow; its removal is a separate migration task.
 
-- TDCP / Validation Lab UI / Gemini critical path
-- Autonomous publish to GitHub, AWS, Google, etc.
-- Kernel/container sandbox as a claimed security boundary (app/process barrier only)
-- Agent “medallas”, AUDIT clutter, or restored deleted UI
+## Product rule
 
-Aligned with **FUNDAMENTALES**: Intelligence ≠ authority; No Evidence → No Success Claim; Render ≠ publish; Contención until explicit READY promotion.
+`LLM proposes → NEXUS plans → runner executes → independent validators produce evidence → CSG attests provenance → Exit Gate evaluates → user authorizes promotion`.
+
+A validation report's `ACCEPTED` outcome means only that every required obligation in that report was proven within its declared scope and the evidence was attested. It is not a universal correctness claim.
 
 ## How to run
 
 ```bash
 npm install
-npm run dev          # local app
-npm run build && npm start   # production-local
+npm run dev
 ```
 
-Optional: copy `.env.example` → `.env` for `OLLAMA_URL` / `LLAMA_MODEL`.
+Optional Ollama configuration: `OLLAMA_URL` and `LLAMA_MODEL` in `.env`.
 
 ## How to verify
 
@@ -37,6 +42,8 @@ Optional: copy `.env.example` → `.env` for `OLLAMA_URL` / `LLAMA_MODEL`.
 npm run lint
 npm run build
 npm run test:runtime
+npm run test:reactive
+npm run test:validation
 ```
 
-These are engineering checks in the repo — not a product Validation Lab.
+The Validation Core's execution and CSG verification adapters are not connected yet. The capabilities endpoint reports this explicitly. See [VALIDATION_CORE_V1.md](VALIDATION_CORE_V1.md).
