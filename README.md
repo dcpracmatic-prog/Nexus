@@ -33,7 +33,7 @@ npm run test:runtime
 npm run test:reactive
 npm run test:validation
 npm run test:integrations
-python -m unittest discover -s tests -t . -p 'test_integrations.py' -v
+python tests/test_integrations.py
 ```
 
 El **Validation Core V1** define un protocolo de evidencia independiente del solver: obligaciones, alcance, resultados tri-valentes, contraejemplos, supuestos y procedencia. El Exit Gate puede exigir un informe formal atestado antes de marcar una salida como READY.
