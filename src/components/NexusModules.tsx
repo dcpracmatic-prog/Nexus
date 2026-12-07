@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Boxes, Download, FileText, FlaskConical, GitBranch, Image as ImageIcon,
-  LayoutDashboard, Lock, Plus, Eye, ShieldCheck, Trash2, Upload, Wand2, Save, Link2
+  LayoutDashboard, Lock, Plus, Eye, ShieldCheck, Trash2, Upload, Wand2, Save, Link2, Terminal
 } from "lucide-react";
 import { NexusVision, NexusVisionState } from "./NexusVision";
 import { NexusExitGate } from "./NexusExitGate";
@@ -9,8 +9,9 @@ import type { ExitEvaluation } from "../../runtime/vision";
 import type { ExitReport } from "../../runtime/release/analyzer";
 import { analyzeArtifactLocally, type LocalArtifactAnalysis } from "../lib/localAnalysis";
 import { createExplicitTransfer } from "../../runtime/isolation";
+import { EngineeringWorkbench } from "./EngineeringWorkbench";
 
-export type NexusModule = "create" | "analyze" | "experiment" | "resources" | "management" | "render";
+export type NexusModule = "create" | "analyze" | "experiment" | "resources" | "management" | "render" | "workbench";
 
 export interface NexusConnection {
   id: string;
@@ -62,7 +63,8 @@ const moduleMeta: Record<NexusModule, { label: string; description: string }> = 
   experiment: { label: "Experimentar", description: "Prueba cambios en estado efímero; persistir requiere acción explícita." },
   resources: { label: "Recursos", description: "Lista artefactos del almacén in-app y permite descarga." },
   management: { label: "Management", description: "Conecta módulos vía TAB A → USUARIO → TAB B (sin transferencia automática)." },
-  render: { label: "Render", description: "Vista previa + Exit Gate: visión final, evidencia y descarga READY." }
+  render: { label: "Render", description: "Vista previa + Exit Gate: visión final, evidencia y descarga READY." },
+  workbench: { label: "Workbench", description: "Editor, notebooks, workflow e integraciones con ejecución gobernada." }
 };
 
 function downloadText(filename: string, text: string, mime = "text/plain;charset=utf-8") {
@@ -86,6 +88,7 @@ const ModuleTabs: React.FC<Props> = ({ active, setActive }) => (
         key === "experiment" ? FlaskConical :
         key === "resources" ? Boxes :
         key === "management" ? GitBranch :
+        key === "workbench" ? Terminal :
         LayoutDashboard;
       return (
         <button
@@ -693,6 +696,10 @@ export const NexusModules: React.FC<Props> = (props) => {
             )}
           </div>
         </section>
+      )}
+
+      {active === "workbench" && (
+        <EngineeringWorkbench resources={resources} onUpsertResource={onUpsertResource} />
       )}
 
       {active === "render" && (
