@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +11,7 @@ if str(ROOT) not in sys.path:
 
 from integrations.formal.runner import (
     FormalRunnerError,
+    execute_request as execute_formal_request,
     parse_obligations,
     validate_request,
 )
@@ -36,6 +38,36 @@ class FormalRunnerContractTests(unittest.TestCase):
 
     def test_valid_request_is_allowlisted(self) -> None:
         self.assertEqual(validate_request({"operation": "z3"}), ("z3", 1800, None))
+
+    def test_fixed_z3_script_is_parsed_as_local_unattested_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            obligations = root / "obligations"
+            obligations.mkdir()
+            script = obligations / "run_z3.sh"
+            script.write_text(
+                "#!/bin/sh\\necho 'PROBADO obligations/smt2/example.smt2'\\n",
+                encoding="utf-8",
+            )
+            result = execute_formal_request({"operation": "z3"}, formal_home=root)
+            self.assertEqual(result["status"], "PROVEN")
+            self.assertEqual(result["obligations"][0]["id"], "example.smt2")
+            self.assertEqual(result["origin"], "LOCAL_RUNNER")
+            self.assertFalse(result["attested"])
+
+    def test_formal_counterexample_is_a_refutation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            obligations = root / "obligations"
+            obligations.mkdir()
+            script = obligations / "run_z3.sh"
+            script.write_text(
+                "#!/bin/sh\\necho 'REFUTADO obligations/smt2/broken.smt2'\\nexit 1\\n",
+                encoding="utf-8",
+            )
+            result = execute_formal_request({"operation": "z3"}, formal_home=root)
+            self.assertEqual(result["status"], "REFUTED")
+            self.assertFalse(result["attested"])
 
 
 class GoogleQCVCCAdapterContractTests(unittest.TestCase):
