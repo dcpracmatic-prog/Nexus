@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { runReactiveCompute, planReactiveCompute } from "./runtime/compute";
+import { buildIntegrationCatalog } from "./runtime/integrations";
 
 dotenv.config();
 
@@ -102,6 +103,15 @@ app.get("/api/validation/capabilities", (_req: Request, res: Response) => {
     ],
     acceptanceRule: "Every required proof must be PROVEN and server-attested; otherwise the report is incomplete or rejected."
   });
+});
+
+app.get("/api/integrations/capabilities", (_req: Request, res: Response) => {
+  const catalog = buildIntegrationCatalog({
+    cvccHomeConfigured: Boolean(process.env.NEXUS_CVCC_HOME),
+    formalHomeConfigured: Boolean(process.env.NEXUS_FORMAL_HOME),
+    localRunnerConfigured: Boolean(process.env.NEXUS_LOCAL_RUNNER_TOKEN)
+  });
+  res.json(catalog);
 });
 
 app.get("/api/compute/plan", (_req: Request, res: Response) => {

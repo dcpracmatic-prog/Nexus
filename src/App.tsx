@@ -46,7 +46,7 @@ export default function App() {
     loadJson("nexus_settings", DEFAULT_SETTINGS)
   );
   const [sharedByModule, setSharedByModule] = useState<Record<string, string[]>>(() =>
-    loadJson(SHARED_STORAGE_KEY, { create: [], analyze: [], experiment: [], resources: [], management: [], render: [] })
+    loadJson(SHARED_STORAGE_KEY, { create: [], analyze: [], experiment: [], resources: [], management: [], render: [], workbench: [] })
   );
   const [connections, setConnections] = useState<NexusConnection[]>(() =>
     loadJson(CONNECTIONS_STORAGE_KEY, [])

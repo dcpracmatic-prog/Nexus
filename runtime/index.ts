@@ -26,6 +26,8 @@ export type { Observation, Policy, ArbitrationResult, Decision, Claim, Severity,
 export { planReactiveCompute, runReactiveCompute, DEFAULT_COMPUTE_CAPABILITIES } from "./compute";
 export type { ComputeGraph, ComputeCSR, ReactiveComputeRequest, ReactiveComputePlan, ReactiveComputeResult } from "./compute";
 export { createValidationReport } from "./validation";
+export { buildIntegrationCatalog } from "./integrations";
+export type { IntegrationCatalog, IntegrationCatalogConfig } from "./integrations";
 export type {
   EvidenceOrigin,
   ProofEvidence,

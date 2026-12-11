@@ -2,9 +2,10 @@ name: NEXUS engineering validation
 
 on:
   push:
-    branches: [main, feat/formal-validation-core]
+    branches: [main, "feat/**"]
     paths:
       - "runtime/**"
+      - "integrations/**"
       - "src/**"
       - "server.ts"
       - "tests/**"
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "runtime/**"
+      - "integrations/**"
       - "src/**"
       - "server.ts"
       - "tests/**"
@@ -33,6 +35,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -49,3 +54,7 @@ jobs:
         run: npm run test:runtime
       - name: Reactive compute regression tests
         run: npm run test:reactive
+      - name: Integration catalog tests
+        run: npm run test:integrations
+      - name: Local adapter contract tests
+        run: python tests/test_integrations.py
